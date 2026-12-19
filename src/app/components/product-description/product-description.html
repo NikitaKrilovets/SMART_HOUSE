@@ -1,0 +1,80 @@
+<div class="description-wrapper">  
+
+  <div class="smartphone-product" [routerLink]="['/product-description', product.id]">
+      <img [src]="product.image" [alt]="product.name">
+  </div>
+
+  <div class="product-info">
+
+    <div class="brand-status">
+        <h3>{{ product.brand }}</h3>
+        <span class="dot" aria-hidden="true">·</span>
+        <span>В наявності</span>
+    </div>
+
+    <h1>{{ product.name }}</h1>
+
+    <div class="price-box">
+        <span class="price">{{ product.price }} ₴</span>
+        <span class="delivery">Безкоштовна доставка по Україні</span>
+    </div>
+    
+    <div class="actions">
+        <button type="button" class="btn-buy">
+            Купити
+        </button>
+
+        <button
+            type="button"
+            class="btn-favorite"
+            (click)="onFavoriteClick(product.id)"
+        >
+            {{ favoriteService.isFavorite(product.id) ? 'В обраному' : 'Додати в обране' }}
+        </button>
+    </div>
+
+    <div class="description-product">
+        <h2>Опис товару</h2>
+        <p>{{ product.description }}</p>
+    </div>
+  </div>
+
+</div>
+
+<div class="phone-specifications">
+    <h4>Основні характеристики</h4>
+    
+    <div class="specs-table">
+        @for (key of mainSpecKeys; track key) {
+            <div class="spec-row">
+                <span class="spec-key">{{ key }}</span>
+                <span class="spec-value">{{ product[key] }}</span>
+            </div>
+        }
+    </div>
+</div>
+
+
+@if (toastMessage) {
+  <div
+    class="toast-card"
+    [class.is-visible]="isToastVisible"
+    [class.is-info]="toastType === 'info'"
+    role="status"
+    aria-live="polite"
+  >
+    <div class="toast-content">
+      <span class="toast-title">{{ toastMessage }}</span>
+      <button type="button" (click)="openFavorites()" class="toast-link">Переглянути обрані товари</button>
+    </div>
+
+    <button
+      type="button"
+      class="toast-close"
+      aria-label="Закрити"
+      (click)="isToastVisible = false"
+    >
+      ×
+    </button>
+  </div>
+}

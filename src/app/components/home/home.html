@@ -1,0 +1,146 @@
+@if (productService.isCompareMode()) {
+    <h1 class="novelty compare">Порівняння товарів</h1>
+
+    <div class="smartphone-container compare-products">
+        @for (product of allProducts; track product.id) {
+            <div class="smartphone-product" [routerLink]="['/product-description', product.id]">
+                <img [src]="product.image" [alt]="product.name">
+                <h2>{{ product.name }}</h2>
+                <p class="product-price">{{ product.price }} ₴</p>
+
+                <button (click)="$event.stopPropagation(); toggleFavorite(product.id)">
+                    <img
+                        [src]="favoriteService.isFavorite(product.id) ? 'favorite2.png' : 'favorite.png'"
+                        alt="Обране"
+                        class="favorite-item"
+                    >
+                </button>
+            </div>
+        }
+    </div>
+} @else if (productService.selectedCategory()) {
+    <h1 class="novelty compare">{{ categoryTitles[productService.selectedCategory()!] }}</h1>
+
+    <div class="smartphone-container compare-products">
+        @for (product of getFilteredProducts(); track product.id) {
+            <div class="smartphone-product" [routerLink]="['/product-description', product.id]">
+                <img [src]="product.image" [alt]="product.name">
+                <h2>{{ product.name }}</h2>
+                <p class="product-price">{{ product.price }} ₴</p>
+
+                <button (click)="$event.stopPropagation(); toggleFavorite(product.id)">
+                    <img
+                        [src]="favoriteService.isFavorite(product.id) ? 'favorite2.png' : 'favorite.png'"
+                        alt="Обране"
+                        class="favorite-item"
+                    >
+                </button>
+            </div>
+        }
+    </div>
+} @else {
+    <div class="wrapper">
+
+        <div class="banner-card">
+            <div class="banner-content">
+                <h2 class="banner-title">ЗВ'ЯЗОК ЩОДНЯ</h2>
+                <p class="banner-description">Сучасні смартфони для зв'язку, розваг та роботи в будь-який момент</p>
+                <a href="#" class="banner-button">ОГЛЯНУТИ</a>
+            </div>
+        </div>
+
+        <div class="banner-card2">
+            <img alt="smartphone-banner" src="bunner-apple.webp">
+        </div>
+
+        <div class="banner-card3">
+            <img alt="smartphone-banner" src="sumsung-bunner.jpg">
+        </div>
+
+    </div>
+
+    <div class="tit">
+        <h1 class="title">Що саме вас цікавить?</h1>
+        <h2 class="subtitle">Від повсякденних моделей для зв'язку до потужних флагманів — знайдіть те, що підходить саме вам.</h2>
+    </div>
+
+    <div class="smartphones">
+        <figure class="smartphone-item" routerLink="/product/Apple">
+            <img src="apple.jpg" alt="Apple" class="smartphone-model">
+            <figcaption class="smartphone-caption">Apple</figcaption>
+        </figure>
+        <figure class="smartphone-item" routerLink="/product/Google">
+            <img src="google.webp" alt="Google" class="smartphone-model">
+            <figcaption class="smartphone-caption">Google</figcaption>
+        </figure>
+        <figure class="smartphone-item" routerLink="/product/Honor">
+            <img src="honor.webp" alt="Honor" class="smartphone-model">
+            <figcaption class="smartphone-caption">Honor</figcaption>
+        </figure>
+        <figure class="smartphone-item" routerLink="/product/Huawei">
+            <img src="huawei.webp" alt="Huawei" class="smartphone-model">
+            <figcaption class="smartphone-caption">Huawei</figcaption>
+        </figure>
+        <figure class="smartphone-item" routerLink="/product/Poco">
+            <img src="poco.webp" alt="Poco" class="smartphone-model">
+            <figcaption class="smartphone-caption">Poco</figcaption>
+        </figure>
+        <figure class="smartphone-item" routerLink="/product/Samsung">
+            <img src="sumsung.jpg" alt="Samsung" class="smartphone-model">
+            <figcaption class="smartphone-caption">Samsung</figcaption>
+        </figure>
+        <figure class="smartphone-item" routerLink="/product/Vivo">
+            <img src="vivo.webp" alt="Vivo" class="smartphone-model">
+            <figcaption class="smartphone-caption">Vivo</figcaption>
+        </figure>
+        <figure class="smartphone-item" routerLink="/product/Xiaomi">
+            <img src="xiaomi.webp" alt="Xiaomi" class="smartphone-model">
+            <figcaption class="smartphone-caption">Xiaomi</figcaption>
+        </figure>
+    </div>
+
+    <h1 class="novelty">Новинки</h1>
+
+    <div class="smartphone-container">
+        @for (product of products; track product.id) {
+            <div class="smartphone-product" [routerLink]="['/product-description', product.id]">
+                <img [src]="product.image" [alt]="product.name">
+                <h2>{{ product.name }}</h2>
+                <p class="product-price">{{ product.price }} ₴</p>
+
+                <button (click)="$event.stopPropagation(); toggleFavorite(product.id)">
+                    <img
+                        [src]="favoriteService.isFavorite(product.id) ? 'favorite2.png' : 'favorite.png'"
+                        alt="Обране"
+                        class="favorite-item"
+                    >
+                </button>
+            </div>
+        }
+    </div>
+}
+
+
+@if (toastMessage) {
+  <div
+    class="toast-card"
+    [class.is-visible]="isToastVisible"
+    [class.is-info]="toastType === 'info'"
+    role="status"
+    aria-live="polite"
+  >
+    <div class="toast-content">
+      <span class="toast-title">{{ toastMessage }}</span>
+      <button type="button" (click)="openFavorites()" class="toast-link">Переглянути обрані товари</button>
+    </div>
+
+    <button
+      type="button"
+      class="toast-close"
+      aria-label="Закрити"
+      (click)="isToastVisible = false"
+    >
+      ×
+    </button>
+  </div>
+}

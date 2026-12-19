@@ -1,0 +1,30 @@
+@if (filteredProducts.length > 0) {
+    <h1 class="search-result">{{ brand || 'Результати пошуку' }}</h1>
+    <p class="subtitle-products">Каталог товарів</p>
+}
+
+<div class="smartphone-container">
+    @for (product of filteredProducts; track product.id){
+        <div class="smartphone-product" [routerLink]="['/product-description', product.id]">
+            <img [src]="product.image" [alt]="product.name">
+            <h2>{{ product.name }}</h2>
+            <p class="product-price">{{ product.price }} ₴</p>
+
+            <button type="button" (click)="$event.stopPropagation(); toggleFavorite(product.id)">
+                <img
+                    [src]="favoriteService.isFavorite(product.id) ? 'favorite2.png' : 'favorite.png'"
+                    alt="Обране"
+                    class="favorite-item"
+                >
+            </button>
+
+        </div>
+    }
+</div>
+
+@if (!brand && filteredProducts.length === 0) {
+    <p class="not-found">По запиту «{{ productService.searchQuery() }}» немає результатів</p>
+    <p class="subtitle-not-found">Можливо, ви ввели некоректний запит. 
+    Перевірте правильність написання. 
+    Намагайтеся використовувати тільки ключові слова.</p>
+}

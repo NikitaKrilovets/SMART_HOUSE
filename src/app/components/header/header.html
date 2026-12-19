@@ -1,0 +1,302 @@
+<header>
+    <img src="menu.png" alt="menu" class="menu" (click)="openMainMenu()">
+ 
+    <div (click)="goHome()" class="logo-container">
+        <img src="main-logo.jpg" class="img-logo" alt="Logo">
+        <h1 class="main-logo">Smart</h1>
+        <h1 class="main-logo2">House</h1>
+    </div>
+
+    <form class="search-box" (ngSubmit)="searchProducts()">
+        <img src="search.png" class="search-icon">
+        <input type="text" class="search" placeholder="Шукати товари..." [(ngModel)]="searchText" name="searchText">
+        <button class="search-button" type="submit">Знайти</button>
+    </form>
+
+    <img src="like.png" class="like" alt="favorite-products" (click)="openFavorites()">
+    <img src="user.png" class="user" alt="register or login" (click)="openModal()">
+
+    
+    @if (isModalOpen) {
+    <div class="model">
+        <div class="model-content">
+
+        @if (isLoading()) {
+            <div class="loader-container">
+                <div class="spinner"></div>
+            </div>
+        }
+        @else {
+            <button class="close" (click)="closeModal()">
+                &times;
+            </button>
+            
+            <h1>Вхід</h1>
+            <hr class="form-line">
+
+            <form action="/submit" method="POST" #myForm="ngForm" (ngSubmit)="validation(myForm)">
+                
+                @if (authMode === 'phone') {
+                    <label for="mobile_number">Номер телефону</label>
+                    <div class="input-container">
+                        <input
+                            type="tel"
+                            name="mobile_number"
+                            id="mobile_number"
+                            [(ngModel)]="mobileNumber"
+                            (input)="formatPhone($event)"
+                            (keydown)="protectCode($event)"
+                            minlength="17"
+                            maxlength="17"
+                            required
+                            autofocus
+                            #phoneInput
+                            #phoneRef="ngModel">
+                        
+                        @if (myForm.submitted && phoneRef.invalid) {
+                            <p class="error_message">Будь ласка, введіть коректний номер телефону</p>
+                        }
+                    </div>
+
+                    <button type="submit" class="continue">Продовжити</button>
+
+                    <p class="conditions">
+                        Продовжуючи, ви підтверджуєте, що згодні увійти до <a href="https://example.com" class="conditions"> облікового запису SmartHouse </a>та надаєте згоду на <a href="https://example.com" class="conditions"> обробку персональних даних</a>
+                    </p>
+
+                    <div class="or">або</div>
+
+                    <button type="button" class="email-login-btn" (click)="setAuthMode('email')">
+                        <img src="email.png" alt="Увійти через електронну пошту" class="btn-icon-email">
+                        <span>Увійти через електронну пошту</span>
+                    </button>
+                } 
+                @else {
+                    <label for="email">Електронна пошта</label>
+                    <div class="input-container">
+                        <input
+                            type="email"
+                            name="email"
+                            id="email"
+                            [(ngModel)]="emailValue"
+                            required
+                            email
+                            #emailRef="ngModel">
+
+                        @if (emailRef.invalid && ((emailRef.touched && emailRef.dirty) || myForm.submitted)) {
+                            <span class="email_error_message">
+                                @if (emailRef.errors?.['required']) {
+                                    Будь ласка, введіть електронну пошту
+                                } @else if (emailRef.errors?.['email']) {
+                                    Невірний формат email
+                                }
+                            </span>
+                        }
+                    </div>
+                    
+                    <br>
+
+                    <label for="email">Пароль</label>
+                    <div class="input-container">
+                        <input
+                            [type]="showPassword ? 'text' : 'password'"
+                            class="password-input"
+                            name="password"
+                            id="password"
+                            [(ngModel)]="passwordValue"
+                            required
+                            minlength="6"
+                            #passwordRef="ngModel">
+
+                        <button type="button" class="toggle-password-btn" (click)="togglePasswordVisibility()">
+                            <img [src]="eyeIconPath" alt="Toggle password visibility" class="eye-icon">
+                        </button>
+
+                        @if (passwordRef.invalid && passwordRef.touched && passwordRef.dirty || myForm.submitted) {
+                            <span class="error_message">
+                                @if (passwordRef.errors?.['required']) {
+                                    Будь ласка, введіть пароль
+                                } @else if (passwordRef.errors?.['minlength']) {
+                                    Пароль має бути не менше 6 символів
+                                }
+                            </span>
+                        }
+                    </div>
+
+                    <button type="submit" class="continue">Продовжити</button>
+
+                    <p class="conditions">
+                        Продовжуючи, ви підтверджуєте, що згодні увійти до <a href="https://example.com" class="conditions"> облікового запису SmartHouse </a>та надаєте згоду на <a href="https://example.com" class="conditions"> обробку персональних даних</a>
+                    </p>
+
+                    <div class="or">або</div>
+
+                    <button type="button" class="email-login-btn" (click)="setAuthMode('phone')">
+                        <img src="call.png" alt="Увійти за номером телефон" class="btn-icon-mobile">
+                        <span>Увійти за номером телефону</span>
+                    </button>
+                }
+
+            </form>
+        }
+        </div>
+    </div>
+    }
+
+    @if (isFavoritesOpen) {
+        <div class="favorites">
+            <div class="favorites-menu">
+
+                @if (isLoading()) {
+                    <div class="favorite-loading-container">
+                        <div class="spinner"></div>
+                    </div>
+                }
+
+                @else {
+                <div class="favorites-header">
+                    <h2>Улюблені товари</h2>
+
+                    <button class="close-favorites" (click)="closeFavorites()">
+                        &times;
+                    </button>
+                </div>
+
+                @if (favoriteProducts.length === 0) {
+                    <div class="favorites-empty">
+                        <img src="favorite-item.png" alt="empty-favorite-list" class="trash">
+                        <h3>Ваш список порожній</h3>
+                        <p>Але це ніколи не пізно виправити :)</p>
+                    </div>
+                } @else {
+                    <div class="favorites-list">
+
+                        @for (product of favoriteProducts; track product.id) {
+                            <div class="favorite-product">
+
+                                <img [src]="product.image" [alt]="product.name">
+                                    <div class="favorite-info">
+                                        <h3>{{ product.name }}</h3>
+                                        <p>{{ product.price }} ₴</p>
+                                    </div>
+
+                                <button class="remove-favorite" (click)="removeFromFavorites(product.id)">
+                                    <img src="delete-item.png" alt="remove item from favorites-list" class="remove-favorites">
+                                </button>
+
+                            </div>
+                        }
+                    </div>
+                }
+            } 
+            </div>
+        </div>
+    }
+
+    @if (isMainMenuOpen) {
+        <div class="main-menu" (click)="closeMainMenu()">
+            <div class="main-menu-content" (click)="$event.stopPropagation()">
+
+                <div class="header-main-menu">
+
+                    <div (click)="closeMainMenu()" class="logo-container-main-menu">
+                        <img src="main-logo.jpg" class="img-logo" alt="Logo">
+                        <h1 class="main-logo">Smart</h1>
+                        <h1 class="main-logo2">House</h1>
+                    </div>
+
+                    <button class="close-main-menu" (click)="closeMainMenu()">
+                        &times;
+                    </button>
+
+                </div>
+
+                <div class="basic-menu-content">
+
+                    <div class="login-in-menu">
+                        <img src="user-for-menu.png" class="user-image-in-menu" alt="register or login">
+                        <div class="login-text-in-menu">
+                            <h4>Увійти / Реєстрація</h4>
+                            <p>Особистий кабінет</p>
+                        </div>
+                        <button class="go-to-login-in-menu" (click)="closeMainMenu()" (click)="openModal()">Кабінет</button>
+                    </div>
+
+                    <hr class="form-line-main-menu">
+
+                    <div class="selected-products-container" (click)="closeMainMenu()" (click)="openFavorites()">
+                        <img src="selected.png" alt="selected products" class="selected">
+                        <h5>Улюблені товари</h5>
+                        <span>{{ favoriteService.favoritesCount() }}</span>
+                    </div>
+
+                    <div class="comperaison-container" (click)="closeMainMenu()" (click)="openCompare()">
+                        <img src="scales.png" alt="Comperaison-products" class="comperaison-image">
+                        <h6>Порівняння товарів</h6>
+                    </div>
+                    
+                    <hr class="form-line-main-menu">
+
+                    <h1 class="catalog-title">Каталог товарів</h1>
+                    <div class="catalog-products">
+
+                         <div class="catalog-container" (click)="closeMainMenu()" (click)="productService.selectedCategory.set('apple')">
+                            <img alt="Смарфони Apple" src="apple-phone.png">
+                            <p>Смарфони Apple</p>
+                         </div>
+
+                         <div class="catalog-container" (click)="closeMainMenu()" (click)="productService.selectedCategory.set('android')">
+                            <img alt="Смарфони Android" src="android.png">
+                            <p>Смартфони Android</p>
+                         </div>
+
+                         <div class="catalog-container" (click)="closeMainMenu()" (click)="productService.selectedCategory.set('case')">
+                            <img alt="Чохли для смартфонів" src="smartphone-case.png">
+                            <p>Чохли для смартфонів</p>
+                         </div>
+
+                         <div class="catalog-container" (click)="closeMainMenu()" (click)="productService.selectedCategory.set('glass')">
+                            <img alt="Захисні стекла" src="protective-glass.png">
+                            <p>Захисні стекла</p>
+                         </div>
+
+                         <div class="catalog-container" (click)="closeMainMenu()" (click)="productService.selectedCategory.set('film')">
+                            <img alt="Захисні плівки" src="protective-film.png">
+                            <p>Захисні плівки</p>
+                         </div>
+
+                    </div>
+
+                    <div class="footer-main-menu">
+
+                        <img src="call-footer.png" alt="out-contacts" class="image-contact-footer">
+                        <p>+380 (800) 500-123</p>
+
+                        <a href="https://www.instagram.com/">
+                            <img src="inst.png" alt="instagram" class="soc-media-footer">
+                        </a>
+                        
+                        <a href="https://www.facebook.com/">
+                            <img src="fb.png" alt="facebook" class="soc-media-footer">
+                        </a>
+
+                        <a href="https://web.telegram.org/a/">
+                            <img src="telega.png" alt="telegram" class="soc-media-footer">
+                        </a>
+
+                        <a href="https://www.youtube.com/">
+                            <img src="yt.png" alt="youtube" class="soc-media-footer">
+                        </a>
+
+                        <a href="https://x.com/">
+                            <img src="tw.png" alt="twitter" class="soc-media-footer">
+                        </a>
+
+                    </div>
+
+                </div>
+
+            </div>
+        </div>
+    }
+</header>
