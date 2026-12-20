@@ -421,6 +421,11 @@
   .product-info h1 {
     font-size: 22px;
   }
+
+  .toast-card {
+    bottom: 12px;
+    width: 85%;
+  }
 }
 
 @media (max-width: 360px) {

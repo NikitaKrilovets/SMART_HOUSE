@@ -141,7 +141,7 @@ header{
     right: 0px;
     top: 50%;
     transform: translateY(-50%);
-    height: 42px;
+    height: 40px;
     background-color: rgb(3, 198, 242);
     border: none;
     border-radius: 0 10px 10px 0;
@@ -1213,11 +1213,20 @@ input.ng-invalid.ng-dirty.ng-touched {
 }
 
 @media (max-width: 500px) {
+  .menu {
+    top: 17px;
+    width: 26px;
+    height: 26px;
+    margin-left: 4px;
+    padding: 4px;
+  }
+
   .like {
-    right: 38px;
+    right: 40px;
   }
 
   .logo-container {
+    margin-top: 0px;
     margin-left: 38px;
   }
 
@@ -1228,22 +1237,23 @@ input.ng-invalid.ng-dirty.ng-touched {
 
   .logo-container .main-logo,
   .logo-container .main-logo2 {
-    font-size: 9px;
+    font-size: 10px;
   }
 
   .logo-container .main-logo {
-    left: 28px;
-    top: 5px;
+    left: 31px;
+    top: 6px;
   }
 
   .logo-container .main-logo2 {
     left: 28px;
-    top: 10px;
+    top: 16px;
   }
 
   .search-button {
-    width: 34px;
+    width: 40px;
     font-size: 9px;
+    height: 27px;
   }
 
   .search {
@@ -1251,8 +1261,9 @@ input.ng-invalid.ng-dirty.ng-touched {
   }
 
   .search-box {
-    left: 112px;
-    right: 76px;
+    left: 122px;
+    right: 66px;
+    width: 160px;
   }
 
   .search-icon {
@@ -1459,7 +1470,7 @@ input.ng-invalid.ng-dirty.ng-touched {
     }
 
     .like {
-      right: 38px;
+      right: 3px;
     }
 
     .main-menu-content,
